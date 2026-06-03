@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/sewonpark/Desktop/**)",
+      "Bash(npm create *)",
+      "Bash(pandoc /Users/sewonpark/Downloads/LiveSubtitle_ProjectOverview_1.docx -t markdown)",
+      "Bash(python3 -c ' *)",
+      "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes)",
+      "Bash(mv .venv /tmp/demo_venv_backup && npx create-next-app@latest . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes 2>&1 | tail -20 && mv /tmp/demo_venv_backup .venv)"
+    ]
+  }
+}
