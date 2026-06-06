@@ -139,47 +139,61 @@ async def ws_endpoint(websocket: WebSocket):
     await websocket.accept()
     print("Client connected")
     history: deque = deque(maxlen=3)
+    pending_chunks: list = []   # raw PCM chunks for current utterance
+    t_utterance_start: float = 0.0
 
     try:
         while True:
-            pcm_bytes: bytes = await websocket.receive_bytes()
-            print(f"Received chunk: {len(pcm_bytes)} bytes")
+            msg = await websocket.receive()
 
-            if not pcm_bytes:
-                continue
+            # --- Audio chunk: buffer it, don't open iFlytek yet ---
+            if msg.get("bytes"):
+                pcm_bytes = msg["bytes"]
+                print(f"Received chunk: {len(pcm_bytes)} bytes")
+                if not pending_chunks:
+                    t_utterance_start = time.time()
+                pending_chunks.append(pcm_bytes)
 
-            try:
-                t0 = time.time()
+            # --- Done signal: transcribe chunks one at a time, then translate ---
+            elif msg.get("text"):
+                data = json.loads(msg["text"])
+                if data.get("type") == "done" and pending_chunks:
+                    try:
+                        t0 = time.time()
+                        results = []
+                        for chunk in pending_chunks:
+                            result = await transcribe(chunk)
+                            results.append(result)
+                        t1 = time.time()
+                        pending_chunks = []
 
-                original = await transcribe(pcm_bytes)
-                t1 = time.time()
-                print(f"[zh] {original!r}")
-                print(f"[latency] STT:         {t1 - t0:.2f}s")
+                        original = "".join(r for r in results if r).strip()
+                        print(f"[zh] {original!r}")
+                        print(f"[latency] STT (all chunks): {t1 - t_utterance_start:.2f}s")
 
-                if not original:
-                    await websocket.send_text(json.dumps({"type": "empty"}))
-                    continue
+                        if not original:
+                            continue
 
-                translated = await translate(original, history)
-                t2 = time.time()
-                print(f"[en] {translated}")
-                print(f"[latency] Translation:  {t2 - t1:.2f}s")
-                print(f"[latency] Total:        {t2 - t0:.2f}s")
+                        translated = await translate(original, history)
+                        t2 = time.time()
+                        print(f"[en] {translated}")
+                        print(f"[latency] Translation:      {t2 - t1:.2f}s")
+                        print(f"[latency] Total:            {t2 - t_utterance_start:.2f}s")
 
-                history.append((original, translated))
+                        history.append((original, translated))
+                        await websocket.send_text(json.dumps({
+                            "type":       "subtitle",
+                            "original":   original,
+                            "translated": translated,
+                        }))
 
-                await websocket.send_text(json.dumps({
-                    "type":       "subtitle",
-                    "original":   original,
-                    "translated": translated,
-                }))
-
-            except Exception as e:
-                print(f"Pipeline error: {e}")
-                await websocket.send_text(json.dumps({
-                    "type":    "error",
-                    "message": str(e),
-                }))
+                    except Exception as e:
+                        pending_chunks = []
+                        print(f"Pipeline error: {e}")
+                        await websocket.send_text(json.dumps({
+                            "type":    "error",
+                            "message": str(e),
+                        }))
 
     except WebSocketDisconnect:
         print("Client disconnected")

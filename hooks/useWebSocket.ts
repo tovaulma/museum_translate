@@ -28,17 +28,20 @@ export function useWebSocket({ onSubtitle }: Options) {
       }
     };
 
-    return () => {
-      ws.close();
-    };
+    return () => ws.close();
   }, []);
 
   const sendAudio = useCallback((chunk: ArrayBuffer) => {
     const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(chunk);
+    if (ws?.readyState === WebSocket.OPEN) ws.send(chunk);
+  }, []);
+
+  const sendDone = useCallback(() => {
+    const ws = wsRef.current;
+    if (ws?.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "done" }));
     }
   }, []);
 
-  return { isConnected, sendAudio };
+  return { isConnected, sendAudio, sendDone };
 }

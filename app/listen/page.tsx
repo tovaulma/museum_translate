@@ -9,12 +9,13 @@ import { useWebSocket } from "@/hooks/useWebSocket";
 export default function ListenPage() {
   const [subtitles, setSubtitles] = useState<string[]>([]);
 
-  const { isConnected, sendAudio } = useWebSocket({
+  const { isConnected, sendAudio, sendDone } = useWebSocket({
     onSubtitle: (text) => setSubtitles((prev) => [...prev.slice(-4), text]),
   });
 
   const { isRecording, startRecording, stopRecording } = useMicrophone({
     onChunk: sendAudio,
+    onDone: sendDone,
   });
 
   return (
