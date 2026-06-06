@@ -8,7 +8,8 @@ export function getBackendUrl(): string {
 
 export type SubtitleMessage = {
   type: "subtitle";
-  text: string;
+  original: string;
+  translated: string;
 };
 
 export type ServerMessage = SubtitleMessage;
@@ -16,7 +17,7 @@ export type ServerMessage = SubtitleMessage;
 export function parseServerMessage(raw: string): ServerMessage | null {
   try {
     const parsed = JSON.parse(raw);
-    if (parsed.type === "subtitle" && typeof parsed.text === "string") {
+    if (parsed.type === "subtitle" && typeof parsed.translated === "string") {
       return parsed as SubtitleMessage;
     }
     return null;

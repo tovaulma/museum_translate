@@ -24,7 +24,7 @@ export function useWebSocket({ onSubtitle }: Options) {
     ws.onmessage = (event) => {
       const msg = parseServerMessage(event.data);
       if (msg?.type === "subtitle") {
-        onSubtitleRef.current(msg.text);
+        onSubtitleRef.current(msg.translated);
       }
     };
 
@@ -33,7 +33,7 @@ export function useWebSocket({ onSubtitle }: Options) {
     };
   }, []);
 
-  const sendAudio = useCallback((chunk: Blob) => {
+  const sendAudio = useCallback((chunk: ArrayBuffer) => {
     const ws = wsRef.current;
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(chunk);

@@ -1,40 +1,50 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-
-const CHUNK_INTERVAL_MS = 2000;
+import { useMicVAD } from "@ricky0123/vad-react";
+import { useCallback, useRef } from "react";
 
 interface Options {
-  onChunk: (chunk: Blob) => void;
+  onChunk: (pcm: ArrayBufferLike) => void;
+}
+
+function float32ToInt16(float32: Float32Array): Int16Array {
+  const int16 = new Int16Array(float32.length);
+  for (let i = 0; i < float32.length; i++) {
+    const clamped = Math.max(-1, Math.min(1, float32[i]));
+    int16[i] = clamped * 32767;
+  }
+  return int16;
 }
 
 export function useMicrophone({ onChunk }: Options) {
-  const [isRecording, setIsRecording] = useState(false);
-  const recorderRef = useRef<MediaRecorder | null>(null);
   const onChunkRef = useRef(onChunk);
   onChunkRef.current = onChunk;
 
-  const startRecording = useCallback(async () => {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
-    recorderRef.current = recorder;
+  const vad = useMicVAD({
+    baseAssetPath: "/",
+    onnxWASMBasePath: "/",
+    onSpeechStart: () => {
+      console.log("[VAD] speech start");
+    },
+    onSpeechEnd: (audio: Float32Array) => {
+      const durationMs = (audio.length / 16000) * 1000;
+      console.log(`[VAD] speech end — ${audio.length} samples, ~${durationMs.toFixed(0)}ms`);
+      const pcm = float32ToInt16(audio);
+      onChunkRef.current(pcm.buffer);
+    },
+    onVADMisfire: () => {
+      console.log("[VAD] misfire — too short, ignored");
+    },
+    positiveSpeechThreshold: 0.5,
+    negativeSpeechThreshold: 0.35,
+  });
 
-    recorder.ondataavailable = (e) => {
-      if (e.data.size > 0) onChunkRef.current(e.data);
-    };
+  const startRecording = useCallback(() => vad.start(), [vad]);
+  const stopRecording = useCallback(() => vad.pause(), [vad]);
 
-    recorder.start(CHUNK_INTERVAL_MS);
-    setIsRecording(true);
-  }, []);
-
-  const stopRecording = useCallback(() => {
-    const recorder = recorderRef.current;
-    if (!recorder) return;
-    recorder.stop();
-    recorder.stream.getTracks().forEach((t) => t.stop());
-    recorderRef.current = null;
-    setIsRecording(false);
-  }, []);
-
-  return { isRecording, startRecording, stopRecording };
+  return {
+    isRecording: vad.listening,
+    startRecording,
+    stopRecording,
+  };
 }

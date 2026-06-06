@@ -6,7 +6,15 @@
       "Bash(pandoc /Users/sewonpark/Downloads/LiveSubtitle_ProjectOverview_1.docx -t markdown)",
       "Bash(python3 -c ' *)",
       "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes)",
-      "Bash(mv .venv /tmp/demo_venv_backup && npx create-next-app@latest . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes 2>&1 | tail -20 && mv /tmp/demo_venv_backup .venv)"
+      "Bash(mv .venv /tmp/demo_venv_backup && npx create-next-app@latest . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --yes 2>&1 | tail -20 && mv /tmp/demo_venv_backup .venv)",
+      "Bash(npx tsc *)",
+      "Bash(cp /Users/sewonpark/Desktop/demo/node_modules/@ricky0123/vad-web/dist/silero_vad_legacy.onnx /Users/sewonpark/Desktop/demo/public/ && cp /Users/sewonpark/Desktop/demo/node_modules/@ricky0123/vad-web/dist/silero_vad_v5.onnx /Users/sewonpark/Desktop/demo/public/ && cp /Users/sewonpark/Desktop/demo/node_modules/@ricky0123/vad-web/dist/vad.worklet.bundle.min.js /Users/sewonpark/Desktop/demo/public/ && cp /Users/sewonpark/Desktop/demo/node_modules/onnxruntime-web/dist/*.wasm /Users/sewonpark/Desktop/demo/public/ 2>/dev/null; echo \"done\")",
+      "Bash(.venv/bin/pip install *)",
+      "Bash(/Users/sewonpark/Desktop/demo/.venv/bin/python3 -m pip install python-dotenv openai websockets)",
+      "WebFetch(domain:www.xfyun.cn)",
+      "Bash(ls /Users/sewonpark/Downloads/rtasr_llm_demo/)",
+      "Bash(.venv/bin/python3 -m pip install websocket-client)",
+      "Bash(.venv/bin/python3 -c ' *)"
     ]
   }
 }
