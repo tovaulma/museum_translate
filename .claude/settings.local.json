@@ -14,7 +14,22 @@
       "WebFetch(domain:www.xfyun.cn)",
       "Bash(ls /Users/sewonpark/Downloads/rtasr_llm_demo/)",
       "Bash(.venv/bin/python3 -m pip install websocket-client)",
-      "Bash(.venv/bin/python3 -c ' *)"
+      "Bash(.venv/bin/python3 -c ' *)",
+      "Bash(pip install *)",
+      "Bash(pip3 install *)",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(python3 -m uvicorn main:app --host 0.0.0.0 --port 8000)",
+      "Bash(uvicorn --version)",
+      "Bash(python3 -c \"import pkuseg\")",
+      "Bash(/Users/sewonpark/Desktop/demo/.venv/bin/pip install *)",
+      "Bash(/Users/sewonpark/Desktop/demo/.venv/bin/python3 -m pip install pkuseg)",
+      "Bash(/Users/sewonpark/Desktop/demo/.venv/bin/python3 -m pip install numpy pkuseg)",
+      "Bash(/Users/sewonpark/Desktop/demo/.venv/bin/python3 -m pip install numpy)",
+      "Bash(/Users/sewonpark/Desktop/demo/.venv/bin/python3 -m pip install pkuseg --no-build-isolation)",
+      "Bash(/Users/sewonpark/Desktop/demo/.venv/bin/python3 -m pip install jieba)",
+      "Bash(npm list *)",
+      "Bash(npm install *)",
+      "Bash(python scripts/office/soffice.py --headless --convert-to pdf /Users/sewonpark/Desktop/demo/architecture.pptx)"
     ]
   }
 }
